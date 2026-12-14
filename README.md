@@ -1,9 +1,9 @@
-# PokePy
+# CardPy
 
 Pokepy by PyDevelopments (ran and maintained by one person only) is a terminal-based game (runs only in CLI's / TUI's) and is mainly just a card collection/trading game.
 SOME (I'm now learning more not to be dependent on AI.) of the codes / functions on initial commits are from AI - essentialy making this project a result of vibe coding, but of course, the idea came from me, the developer.
 Do understand that this is just a beginner project, nothing too serious, but it might be serious if the game continues to receive updates.
-The sole purpose of this project/program being in GitHub is to learn more by receiving help from people who might see this and also learn stuff like using GitHub and Git. - dev
+The sole purpose of this project/program being in GitHub is to learn more by receiving help from people who might see this and also learn stuff like using GitHub and Git.
 
 # --- PokePy v2.2.0.1 (HOTFIX-1) ---
 
@@ -26,8 +26,21 @@ In case issue persists within the game (e.g bugs), please report it to me!
 
 > Gmail: lugasan.pydevelopments@gmail.com
 
-sending us pictures of the error that occured helps us make the update faster and release a new and patched version.
+sending us pictures of the error that occured helps us verify and release a new and patched version.
 
 ## License
 
-MIT License — see [LICENSE](LICENSE) for details.
+PokePy uses different licenses depending on the version.
+
+### PokePy versions later than v3
+
+Versions up to and including the version before v3 are licensed under the MIT License.
+
+see [LICENSE](LICENSE).
+
+### PokePy v3 and later
+
+Versions later and including v3 are licensed under the Polyform Noncommercial 1.0.0. The license is subject
+to change without prior notice before v3 is released.
+
+see [LICENSE-NONCOMMERCIAL](LICENSE-NONCOMMERCIAL)

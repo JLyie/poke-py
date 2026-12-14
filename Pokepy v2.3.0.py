@@ -1,14 +1,15 @@
 '''
-Official copy of Pokepy.
+Latest lab copy of Pokepy. (v2.2.0) / Some v2.3 changes are applied here. make sure to check.
+This copy is for the feature_display. This Lab copy is for wide testing for display updates.
+Only display changes/testings to be done here.
 '''
-
 import matplotlib.pyplot as plt
 import sys
 import os
 import time
 import random
-import colorama
-from colorama import Fore, init, Back
+import rich
+from rich.console import Console
 from datetime import datetime, timedelta
 import json
 import traceback
@@ -20,8 +21,8 @@ import stat
 import sqlite3
 import secrets
 import string
-import bcg  # for v2.x
 matplotlib.use('Agg')  # use non-interactive backend
+console = Console()
 
 
 if getattr(sys, 'frozen', False):
@@ -106,7 +107,7 @@ def get_title(level):
     return title
 
 
-class Card:
+class Card():
     def __init__(self, name, rarity, border, image_quality, worth):
         self.name = name
         self.rarity = rarity
@@ -210,16 +211,14 @@ class Pack:
             pack_cost = 200
 
             if coins_data["coins"] < pack_cost:
-                print(
-                    f"{Fore.RED}You need {pack_cost} coins to open a pack! You have {coins_data["coins"]}{Fore.RESET}")
+                console.print(f"[yellow]You need {pack_cost} coins to open a pack! You have {coins_data["coins"]}")
                 time.sleep(2)
                 return False
 
             # Deduct coins
             coins_data["coins"] -= pack_cost
             save_manager.save("Database/coinsdata.json", coins_data)
-            print(
-                f"{Fore.YELLOW}-{pack_cost} coins! Remaining: {coins_data['coins']}{Fore.RESET}")
+            console.print(f"[bold green]-{pack_cost} coins! Remaining: {coins_data['coins']}[/]")
 
         # Pack Limiter (Level 10+)
         if not level_req1:
@@ -236,16 +235,14 @@ class Pack:
             open_data = {"date": today, "opens_left": 10}
 
         if open_data["opens_left"] <= 0:
-            print(
-                f"{Fore.RED}You've reached your daily pack open limit! Come back tomorrow.{Fore.RESET}")
+            console.print("[bold yellow]You've reached your daily pack open limit![/] [dim]Come back tomorrow.[/]")
             return False
 
         # Deduct one open and save
         open_data["opens_left"] -= 1
         save_manager.save(open_filepath, open_data)
 
-        print(
-            f"{Fore.YELLOW}Pack opens remaining today: {open_data['opens_left']}/10{Fore.RESET}")
+        console.print(f"[yellow]Pack opens remaining today: {open_data['opens_left']}/10[/]")
         return True
 
 
@@ -296,17 +293,14 @@ class ItemPack:
             pack_cost = 150  # 150 for item packs, 200 for card packs.
 
             if coins_data["coins"] < pack_cost:
-                print(
-                    f"{Fore.RED}You need {pack_cost} coins to open a pack! You have {coins_data["coins"]}{Fore.RESET}")
+                console.print(f"[bold yellow]You need {pack_cost} coins to open a pack![/] [dim]You have:[/] [orange1]{coins_data["coins"]}[/]")
                 time.sleep(2)
                 return False
 
-            # Deduct coins
+            # Deduct coins=p
             coins_data["coins"] -= pack_cost
             save_manager.save("Database/coinsdata.json", coins_data)
-            print(
-                f"{Fore.YELLOW}-{pack_cost} coins! Remaining: {coins_data['coins']}{Fore.RESET}")
-
+            console.print(f"[yellow]-{pack_cost} coins![/] [dim]Remaining:[/] [orange]{coins_data['coins']}[/]")
         # Pack Limiter (Level 10+)
         if not level_req1:
             time.sleep(2)
@@ -322,16 +316,15 @@ class ItemPack:
             open_data = {"date": today, "opens_left": 10}
 
         if open_data["opens_left"] <= 0:
-            print(
-                f"{Fore.RED}You've reached your daily pack open limit! Come back tomorrow.{Fore.RESET}")
+            console.print("[bold yellow]You've reached your daily pack open limit! Come back tomorrow.[/]")
             return False
 
         # Deduct one open and save
         open_data["opens_left"] -= 1
         save_manager.save(open_filepath, open_data)
 
-        print(
-            f"{Fore.YELLOW}Pack opens remaining today: {open_data['opens_left']}/10{Fore.RESET}")
+        console.print(
+            f"[dim]Pack opens remaining today:[/] [orange1]{open_data['opens_left']}/10[/]")
         return True
 
     def generate_Icard(self):
@@ -426,10 +419,10 @@ class Player:
 
     def gain_exp(self, amount, save_manager):
         if self.level >= 50:
-            print(f"{Fore.RED}You're at max level!{Fore.RESET}")
+            console.print("[cyan1]You're at max level![/]")
             return
         self.exp += amount
-        print(f"{Fore.GREEN}You gained {amount} EXP!{Fore.RESET}")
+        console.print(f"[green1]You gained:[/] [blue1]{amount} EXP![/]")
         self.check_level_up()
         self.save_progress(save_manager)
 
@@ -439,8 +432,8 @@ class Player:
             if self.exp >= level_up_exp:
                 self.exp -= level_up_exp
                 self.level += 1
-                print(
-                    f"{Fore.GREEN}You just leveled up to Level {self.level}!{Fore.RESET}")
+                console.print(
+                    f"[green1]You just leveled up to[/] [purple]Level {self.level}![/]")
                 if sound_manager:
                     sound_manager.play_sfx("level_up.mp3")
             else:
@@ -478,8 +471,8 @@ class Player:
 
         save_manager.save(FILEPATH, existing_data)
 
-        print(
-            f"{Fore.YELLOW}+{amount} coins added! Total: {existing_data['coins']} coins.{Fore.RESET}")
+        console.print(
+            f"[bold yellow]+{amount} coins added![/] [dim]Total:[/] [yellow]{existing_data['coins']} coins.[/]")
 
     def spend_money(self, amount, save_manager):
         filepath = "Database/coinsdata.json"
@@ -490,8 +483,8 @@ class Player:
 
         # Check if enough coins
         if amount > existing_data["coins"]:
-            print(
-                f"{Fore.RED}Not enough coins! You have {existing_data['coins']} coins.{Fore.RESET}")
+            console.print(
+                f"[bold yellow]Not enough coins![/] [dim]You have[/] [pink1]1000 coins.[/]")
             return False
 
         # Deduct coins
@@ -500,8 +493,7 @@ class Player:
         # Save with hash
         save_manager.save(filepath, existing_data)
 
-        print(
-            f"{Fore.YELLOW}-{amount} coins spent! Remaining: {existing_data['coins']} coins.{Fore.RESET}")
+        console.print("[bold red]-100[/] coins spent! [dim]Remaining:[/] [orange1]1000 coins[/]")
         return True
 
     def show_stats(self, save_manager):
@@ -593,8 +585,7 @@ class Player:
         if (selected_card["rarity"] == RARITY_TIERS[-1] and
             selected_card["border"] == BORDER_TIERS[-1] and
                 selected_card["image_quality"] == QUALITY_TIERS[-1]):
-            print(
-                f"{Fore.YELLOW}This card is fully maxed out! (Legendary | Rainbow | Perfect){Fore.RESET}")
+            console.print("[purple]This card is fully maxed out![/] ([orange1]Legendary[/] | [red]Ra[/][yellow]in[/][blue1]bo[/][purple]w[/] | [green]Perfect[/])")
             return
 
         # Select upgrade type
@@ -615,7 +606,7 @@ class Player:
         }
 
         if upgrade_choice not in upgrade_map:
-            print(f"{Fore.RED}Invalid choice.{Fore.RESET}")
+            console.print("[bold red]Invalid choice.[/]")
             time.sleep(2)
             return
 
@@ -624,8 +615,7 @@ class Player:
 
         # Check if already max tier
         if current_value == tiers[-1]:
-            print(
-                f"{Fore.YELLOW}{card_key.capitalize()} is already at max tier ({tiers[-1]})!{Fore.RESET}")
+            console.print(f"[orange1]{card_key.capitalize()} is already at max tier ({tiers[-1]})![/]")
             return
 
         # Get next tier and cost
@@ -638,8 +628,7 @@ class Player:
         # Show upgrade preview
         cost_str = ", ".join(f"{qty} {item}" for item,
                              qty in cost_items.items())
-        print(
-            f"\nUpgrade: {current_value} → {Fore.GREEN}{next_tier}{Fore.RESET}")
+        console.print(f"\nUpgrade: {current_value} → [green1]{next_tier}[/]")
         print(f"Cost: {cost_str} + {cost_coins} coins")
         confirm = input("Confirm upgrade? (y/n): ").strip().lower()
 
@@ -661,8 +650,7 @@ class Player:
 
         # Check coins
         if p_coins < cost_coins:
-            print(
-                f"{Fore.RED}Not enough coins! You have {p_coins} but need {cost_coins}.{Fore.RESET}")
+            console.print("Not enough coins! You have [yellow]1000[/] but need [orange1]2000[/]", style="#FF6B35")
             time.sleep(2)
             return
 
@@ -678,14 +666,13 @@ class Player:
             for owned_item in existing_items:
                 if owned_item["item_name"] == required_item:
                     if owned_item["quantity"] < required_qty:
-                        print(
-                            f"{Fore.RED}Not enough {required_item}! You have {owned_item['quantity']} but need {required_qty}.{Fore.RESET}")
+                        console.print(f"Not enough {required_item}! You have [green1]{owned_item['quantity']}[/] but need [orange1]{required_qty}.[/]", style="#FF6B35")
                         time.sleep(2)
                         return
                     time.sleep(1)
                     break
             else:
-                print(f"{Fore.RED}You don't have any {required_item}!{Fore.RESET}")
+                console.print(f"You do not have {required_item}", style="#FF6B35")
                 time.sleep(2)
                 return
 
@@ -716,7 +703,7 @@ class Player:
         # Save updated cards
         save_manager.save(filepath, cards)
 
-        print(f"\n{Fore.GREEN}Upgrade successful!{Fore.RESET}")
+        console.print("\n[green]Upgrade successful![/]")
         print(f"{selected_card['name']} | Rarity: {selected_card['rarity']} | Border: {selected_card['border']} | Quality: {selected_card['image_quality']} | Worth: ${selected_card['worth']:.2f}")
         time.sleep(2)
         input("Press ENTER to continue...")
@@ -732,13 +719,13 @@ class Player:
 
         # Check if already claimed today
         if existing_data["last_claimed"] == today:
-            print(
-                f"{Fore.YELLOW}You've already claimed your daily reward today!{Fore.RESET}")
-            print(f"{Fore.YELLOW}Come back tomorrow for another reward!{Fore.RESET}")
+            console.print(
+                "You've already claimed your daily reward today!", style="#D37000")
+            console.print("Come back tomorrow for [green]another reward![/]", style="#D11B9A")
             time.sleep(2)
             input("Press ENTER to continue...")
 
-        print(f"{Fore.CYAN}=== DAILY REWARD ==={Fore.RESET}")
+        console.print("==DAILY REWARD==",style="#FDD90C")
         print("Opening your daily reward...")
         time.sleep(1.5)
 
@@ -777,7 +764,7 @@ class Player:
             k=1
         )[0]
 
-        print(f"{Fore.CYAN}You got a {tier['name']} reward!{Fore.RESET}\n")
+        console.print(f"[green]You got a[/] [purple]{tier['name']} reward![/]\n")
 
         # Give coins
         self.add_coins(tier["coins"], save_manager)
@@ -788,24 +775,23 @@ class Player:
         # Give items
         self.auto_addItems(tier["items"], self.save_manager)
         for item_name, qty in tier["items"].items():
-            print(f"{Fore.GREEN}+{qty} {item_name}{Fore.RESET}")
+            console.print(f"[green]+{qty} {item_name}[/]")
 
         # Give card packs
         if tier["cards"] > 0:
-            print(
-                f"\n{Fore.CYAN}Opening {tier['cards']} card pack(s)...{Fore.RESET}")
+            console.print(f"Opening {tier['cards']} card pack(s)...",style="#69308A")
             for _ in range(tier["cards"]):
                 time.sleep(1)
                 cards, x = Cpack.open_pack()
                 self.add_cards(cards, save_manager)
                 for card in cards:
-                    print(f"{Fore.GREEN}+{card.name} ({card.rarity}){Fore.RESET}")
+                    console.print(f"[green]+{card.name} ({card.rarity})[/]")
 
         # Save claimed date
         existing_data["last_claimed"] = today
         save_manager.save(filepath, existing_data)
 
-        print(f"\n{Fore.CYAN}=== REWARD CLAIMED! ==={Fore.RESET}")
+        console.print(f"\n[bold green1]=== REWARD CLAIMED! ===[/]")
         print("Come back tomorrow for another reward!")
         time.sleep(2)
         input("Press ENTER to continue...")
@@ -813,7 +799,7 @@ class Player:
     def show_about(self):
         print("\n=== ABOUT POKEPY ===")
         print("Game        : PokePy")
-        print("Version     : v2.2.0")
+        print("Version     : v2.3.0")
         print("Developer   : JL (PyDevelopments)")
         print("Description : A terminal-based card game.")
         print()
@@ -824,66 +810,77 @@ class Player:
         print("v2.1.0      : Sounds, Stats, Upgrades, Limits, Mass Inputs")
         print(
             "v2.2.0        : Anti-cheat, Account, Credits, New Limits, Optimized Saving Info")
+        console.print("[green1]v2.3.0      : Item Limiter, Mass Sell, Display settings[/]")
         print("====================\n")
         time.sleep(2)
-        print("\n=== CREDITS ===")
-        print("BGM -> oceanking (Pixabay)")
-        print("Card Sounds -> freesound_community (Pixabay)")
-        print("Level Up Sound -> Sunovia (Pixabay)")
-        print("Menu Nav. Sound -> SoundReality (Pixabay)")
-        print("===============================")
-        print("For any concerns/inquiries regarding credits, please email here: lugasan.pydevelopments@gmail.com")
-        print("===============================")
-
-    def trade_sell_cards(self, save_manager):
+        console.print("\n=== CREDITS ===", style="#07C9B9")
+        console.print("BGM -> oceanking (Pixabay)", style="#EBDA42")
+        console.print("Card Sounds -> freesound_community (Pixabay)", style="#BB1182")
+        console.print("Level Up Sound -> Sunovia (Pixabay)", style="#5111B8")
+        console.print("Menu Nav. Sound -> SoundReality (Pixabay)", style="#5ACA0F")
+        console.print("[#DD49B8]===============================[/]")
+        console.print("[#E2860D]For any concerns/inquiries regarding credits, please email here: lugasan.pydevelopments@gmail.com[/]")
+        console.print("[#DD49B8]===============================[/]")
+    def trade_sell_cards(self, save_manager):  # Updated this function for PokePy v2.3
         filepath = "Database/carddata.json"
         default_cards = []
         trade_filepath = "Database/tradedata.json"
         today = datetime.now().strftime("%Y-%m-%d")
         default_trade = {"date": today, "trades_left": 3}
-
         cards, status1 = save_manager.load(filepath, default_cards)
         save_manager.handle_status(status1, filepath, default_cards)
-
         if not cards:
             print("Your card collection is empty")
             time.sleep(2)
             return
-
         # Load trade data
         trade_data, status2 = save_manager.load(trade_filepath, default_trade)
         save_manager.handle_status(status2, trade_filepath, default_trade)
-
         # Reset if it's a new day
         if trade_data["date"] != today:
             trade_data = {"date": today, "trades_left": 3}
-
-        print("\n=== CARD TRADING & SELLING ===")
-        print("1. Sell a card for coins")
+        print("\n=== CARD TRADING & SELLING === (NEW FEATURE! SELL YOUR WHOLE COLLECTION!)")
+        print("1. Sell card/s for coins")
         print(
             f"2. Trade a card with BOT ({trade_data['trades_left']}/3 trades left today)")
         opt = input("Choose an option (0 to cancel): ").strip()
-
         if opt == "0":
             time.sleep(2)
             return
-
         # Show collection
         print("\nYour Card Collection:")
         for i, card in enumerate(cards, start=1):
             print(
                 f"{i}. {card['name']} | Rarity: {card['rarity']} | Border: {card['border']} | Quality: {card['image_quality']} | Worth: ${card['worth']:.2f}")
         print()
-
         if opt == "1":
             print("Enter card number/s to sell separated by commas (e.g. 1,3,5 ): ")
-            raw = input("Select cards (0 to cancel): ")
-
+            raw = input(
+                "Select cards (0 to cancel, 'all' to sell all cards): ").lower().strip()
             if raw == "0":
                 print("Canceled")
                 time.sleep(2)
                 return
-
+            elif raw == "all":
+                inp = input(
+                    "In this option, all of the cards in your collection will be sold! Are you sure? (y/n): ").lower().strip()
+                if inp == "y":
+                    try:
+                        total_sell_all_price = round(
+                            sum(card["worth"] * 0.80 for card in cards))
+                        print("Total card costs: ", total_sell_all_price)
+                        time.sleep(1.5)
+                        self.add_coins(int(total_sell_all_price), save_manager)
+                        time.sleep(2)
+                        print("Cleaning up your collection...")
+                        save_manager.delete_save(filepath)
+                        time.sleep(2)
+                        print("Successfully sold all cards")
+                        time.sleep(1)
+                    except (ValueError, Exception) as err:
+                        print("Error in processing your request:", err)
+                        time.sleep(2)
+                        main()
             # Parse input
             try:
                 choices = [int(x.strip()) for x in raw.split(",")]
@@ -891,52 +888,42 @@ class Player:
                 print("Invalid Input. Use numbers separated by commas")
                 time.sleep(2)
                 return
-
             # Validate Choices
             invalid = [c for c in choices if c < 1 or c > len(cards)]
             if invalid:
                 print(f"Invalid card numbers: {invalid}")
                 time.sleep(2)
                 return
-
             # Remove Duplicates
             choice = list(set(choices))
-
             # Show selected cards and total sell price
             selected_cards = [cards[c - 1] for c in choices]
             total_sell = round(
                 sum(card["worth"] * 0.75 for card in selected_cards), 2)
-
             print(f"\nSelected Cards:")
             for card in selected_cards:
                 sell_price = round(card["worth"] * 0.75, 2)
                 print(f" - {card['name']} -> ${sell_price}")
             print(f"Total sell price: ${total_sell}")
-
             conf = input("Confirm sell? (y/n): ").strip().lower()
             if conf != "y":
                 print("Sell cancelled.")
                 time.sleep(2)
                 return
-
             # Remove sold cards (remove in reverse order to avoid index shifting)
             for i in sorted([c - 1 for c in choices], reverse=True):
                 cards.pop(i)
-
             save_manager.save(filepath, cards)
-
-            self.add_coins(int(total_sell))
-            print(
-                f"{Fore.GREEN}Successfully sold {len(choices)} card(s) for ${total_sell}!{Fore.RESET}")
-
+            self.add_coins(int(total_sell), save_manager)
+            console.print(
+                f"[green]Successfully sold {len(choices)} card(s) for ${total_sell}![/]")
         elif opt == "2":
             # Check trades left
             if trade_data["trades_left"] <= 0:
-                print(
-                    f"{Fore.RED}No trades left today! Come back tomorrow.{Fore.RESET}")
+                console.print(
+                    f"[bold red]No trades left today! Come back tomorrow.[/]")
                 time.sleep(2)
                 return
-
             # Select card to trade away
             try:
                 choice = int(
@@ -952,9 +939,7 @@ class Player:
                 print("Please enter a valid number.")
                 time.sleep(2)
                 return
-
             your_card = cards[choice - 1]
-
             # Generate random Bot card
             npc_rarities = {
                 "Common": ["Common Balbuzer", "Common Spookie", "Common Fireguard"],
@@ -966,7 +951,6 @@ class Player:
             }
             npc_borders = ["Non-Holo", "Foil", "Holo", "Rainbow"]
             npc_qualities = ["Poor", "Good", "Excellent", "Perfect"]
-
             npc_rarity = random.choice(list(npc_rarities.keys()))
             npc_name = random.choice(npc_rarities[npc_rarity])
             npc_border = random.choice(npc_borders)
@@ -976,7 +960,6 @@ class Player:
                 BORDER_WORTH[npc_border] *
                 QUALITY_WORTH[npc_quality], 2
             )
-
             npc_card = {
                 "name": npc_name,
                 "rarity": npc_rarity,
@@ -984,7 +967,6 @@ class Player:
                 "image_quality": npc_quality,
                 "worth": npc_worth
             }
-
             print(
                 f"\nYou are trading: {your_card['name']} (Worth: ${your_card['worth']:.2f})")
             print(f"\nNPC offers: {npc_card['name']}")
@@ -992,31 +974,25 @@ class Player:
             print(f"  Border  : {npc_card['border']}")
             print(f"  Quality : {npc_card['image_quality']}")
             print(f"  Worth   : ${npc_card['worth']:.2f}")
-
             if npc_worth < your_card["worth"]:
-                print(
-                    f"{Fore.YELLOW}Warning! Bot's card is worth less than yours!{Fore.RESET}")
-
+                console.print(
+                    f"[orange1]Warning! Bot's card is worth less than yours![/]")
             confirm = input("\nAccept trade? (y/n): ").strip().lower()
             if confirm != "y":
                 print("Trade cancelled.")
                 return
-
             # Swap cards
             cards[choice - 1] = npc_card
             save_manager.save(filepath, cards)
-
             # Update trades left
             trade_data["trades_left"] -= 1
             save_manager.save(trade_filepath, trade_data)
-
-            print(
-                f"{Fore.GREEN}Successfully traded {your_card['name']} for {npc_card['name']}!{Fore.RESET}")
-            print(
-                f"{Fore.YELLOW}{trade_data['trades_left']}/3 trades remaining today.{Fore.RESET}")
-
+            console.print(
+                f"[bold green]Successfully traded {your_card['name']} for {npc_card['name']}![/]")
+            console.print( # should be colored as warning
+                f"{trade_data['trades_left']}/3 trades remaining today.", style="#FF6B35")
         else:
-            print("Invalid option.")
+            console.print("[bold red]Invalid option.[/]")
 
     def show_card_stats(self, save_manager):
         filepath = "Database/carddata.json"
@@ -1132,7 +1108,7 @@ class Player:
         plt.tight_layout()
         plt.savefig("Database/card_stats.png", dpi=150, bbox_inches="tight")
         plt.close()
-        print(f"{Fore.GREEN}Graph saved! Opening...{Fore.RESET}")
+        console.print(f"[bold green]Graph saved! Opening...[/]")
 
         # Open the image automatically
         import subprocess
@@ -1159,18 +1135,18 @@ class Shop:
             for owned_item in existing_data:
                 if owned_item["item_name"] == required_item:
                     if owned_item["quantity"] < required_qty:
-                        print(
-                            f"{Fore.RED}Not enough {required_item}! You have {owned_item['quantity']} but need {required_qty}.{Fore.RESET}")
+                        console.print(
+                            f"[#FF6B35]Not enough {required_item}! You have {owned_item['quantity']} but need[/] [red]{required_qty}[/].")
                         time.sleep(2)
                         return False
                     break
             else:
                 # Item not found in inventory at all
-                print(f"{Fore.RED}You don't have any {required_item}!{Fore.RESET}")
+                console.print(f"You don't have any {required_item}!", style="#FF6B35")
                 time.sleep(2)
                 return False
 
-        print(f"{Fore.GREEN}Purchase verified! You can buy {buy}.{Fore.RESET}")
+        console.print(f"Purchase verified! You can buy {buy}.[/]")
         time.sleep(2)
         return True
 
@@ -1190,7 +1166,7 @@ class Shop:
         # Show limited items if Flash Sale is active
         limited = events.get_limited_shop_items(active_event)
         if limited:
-            print(f"{Fore.CYAN}=== FLASH SALE - LIMITED ITEMS ==={Fore.RESET}")
+            console.print("[cyan]=== FLASH SALE - LIMITED ITEMS ===[/]")
             for i, (item_name, details) in enumerate(limited.items(), start=5):
                 cost_str = ", ".join(f"{qty} {item}" for item,
                                      qty in details["cost"].items())
@@ -1251,8 +1227,7 @@ class Shop:
                 self.deduct_items(total_cost)
                 for _ in range(qty):
                     p.auto_addItems(limited_details["reward"])
-                    print(
-                        f"{Fore.GREEN}You successfully bought {qty}x {limited_name}!{Fore.RESET}")
+                    console.print(f"[green]You successfully bought {qty}x {limited_name}![/]")
                 time.sleep(3)
                 return
 
@@ -1263,8 +1238,8 @@ class Shop:
             return
 
         if inp == "4" and self.randchoice == "NO STOCK":
-            print(
-                f"{Fore.RED}Celestial Wand is not on stock. Try again later!{Fore.RESET}")
+            console.print(
+                f"[#AC008F]Celes[/][#FFF45E]tial[/] [#E61C1C]Wand[/] is [#FF6B35]NOT on stock.[/] Try again later!")
             time.sleep(2)
             return
 
@@ -1311,7 +1286,7 @@ class Shop:
         self.deduct_items(total_cost, save_manager)
         for _ in range(qty):
             p.auto_addItems({name: 1}, save_manager)
-            print(f"{Fore.GREEN}You successfully bought {qty}x {name}!{Fore.RESET}")
+            console.print(f"[bold green]You successfully bought {qty}x {name}![/]")
 
     def deduct_items(self, cost, save_manager):
         filepath = "Database/itemdata.json"
@@ -1333,7 +1308,7 @@ class Shop:
         save_manager.save(filepath, existing_data)
 
     def open_chest(self, p, event=None):
-        print(f"\n{Fore.YELLOW}Opening chest...{Fore.RESET}")
+        console.print(f"\nOpening chest...", style="#12C43E")
         time.sleep(1.5)
 
         # Loot pool with weights — lower weight = rarer
@@ -1360,17 +1335,17 @@ class Shop:
             loot_counts = SpecialEvents().apply_rare_drops(loot_counts, event)
 
         # Display loot
-        print(f"{Fore.YELLOW}You got:{Fore.RESET}")
+        console.print("[dim]You got:[/]")
         for item_name, qty in loot_counts.items():
             if item_name == "Void Crystal":
-                print(f"{Fore.MAGENTA}  - {item_name} x{qty} (RARE!){Fore.RESET}")
+                console.print(f"[#5301A0]  - {item_name} x{qty} (RARE!)[/]")
             else:
                 print(f"  - {item_name} x{qty}")
 
         time.sleep(1)
 
         p.auto_addItems(loot_counts)
-        print(f"{Fore.GREEN} Items added to your inventory!{Fore.RESET}")
+        console.print(f"[bold green] Items added to your inventory![/]")
 
 
 class SpecialEvents:
@@ -1403,8 +1378,8 @@ class SpecialEvents:
                 return existing  # event still running
             else:
                 # Event expired
-                print(
-                    f"{Fore.YELLOW}The {existing['name']} event has ended!{Fore.RESET}")
+                console.print(
+                    f"[#FF6B35]The {existing['name']} event has ended![/]")
                 existing["active"] = False
                 self._save_event(existing)
 
@@ -1442,11 +1417,11 @@ class SpecialEvents:
 
         self._save_event(event_data)
 
-        print(f"\n{Fore.CYAN}=== SPECIAL EVENT STARTED ==={Fore.RESET}")
-        print(f"{Fore.CYAN}{event['name']}{Fore.RESET}")
+        console.print("\n[#6CE2FF]=== SPECIAL EVENT STARTED ===[/]")
+        console.print(f"[#DA239D]{event['name']}[/]")
         print(f"{event['description']}")
         print(f"Duration: {duration_display[duration_key]}")
-        print(f"{Fore.CYAN}============================={Fore.RESET}\n")
+        console.print("[#6CE2FF]=============================[/]\n")
         time.sleep(2)
 
         return event_data
@@ -1454,32 +1429,32 @@ class SpecialEvents:
     def show_active_event(self):
         existing = self._load_event()
         if not existing or not existing.get("active"):
-            print(f"{Fore.YELLOW}No special event is currently active.{Fore.RESET}")
+            console.print("[#FF6B35]No special event is currently active.[/]")
             return
 
         now = datetime.now()
         end_time = datetime.strptime(existing["end_time"], "%Y-%m-%d %H:%M:%S")
 
         if now >= end_time:
-            print(f"{Fore.YELLOW}No special event is currently active.{Fore.RESET}")
+            console.print("[#FFA703]No special event is currently active.[/]")
             return
 
         remaining = end_time - now
         hours = int(remaining.total_seconds() // 3600)
         minutes = int((remaining.total_seconds() % 3600) // 60)
 
-        print(f"\n{Fore.CYAN}=== ACTIVE EVENT ==={Fore.RESET}")
+        console.print("\n[bold green]=== ACTIVE EVENT ===[/]")
         print(f"Event    : {existing['name']}")
         print(f"Details  : {existing['description']}")
         print(f"Time left: {hours}h {minutes}m")
-        print(f"{Fore.CYAN}===================={Fore.RESET}\n")
+        print("[bold green]====================[/]\n")
         time.sleep(2)
 
     def apply_bonus_coins(self, amount, event):
         if event and event["type"] == "bonus_coins":
             multiplier = event["data"]["multiplier"]
             bonus = amount * (multiplier - 1)
-            print(f"{Fore.CYAN}Coin Frenzy! +{bonus} bonus coins!{Fore.RESET}")
+            console.print(f"[#FDD90C]Coin Frenzy! +{bonus} bonus coins![/]")
             return amount * multiplier
         return amount
 
@@ -1488,7 +1463,7 @@ class SpecialEvents:
             bonus = event["data"]["bonus_items"]
             for item, qty in bonus.items():
                 loot_counts[item] = loot_counts.get(item, 0) + qty
-                print(f"{Fore.CYAN}Rare Drop Festival! +{qty} {item}!{Fore.RESET}")
+                console.print(f"[#7111A8]Rare Drop Festival! +{qty} {item}![/]")
         return loot_counts
 
     def get_limited_shop_items(self, event):
@@ -1523,7 +1498,7 @@ class SoundManager:
         self.enabled = not self.enabled
         self._save_settings()
         status = "ON" if self.enabled else "OFF"
-        print(f"{Fore.CYAN}Sound turned {status}!{Fore.RESET}")
+        console.print(f"[bold green]Sound turned {status}![/]")
         time.sleep(1)
 
     def play_bgm(self):
@@ -1568,9 +1543,9 @@ class Settings:
             print("\n=== SETTINGS ===")
             sound_status = "ON" if sound_manager.enabled else "OFF"
             print(f"1. Sound         [{sound_status}]")
-            print(f"2. Display (v2.3)")        # future
+            print(f"2. Display (NEW!)")        # future
             print(f"3. Gameplay (v2.4)")       # future
-            print(f"4. Account (NEW!)")  # DONE
+            print(f"4. Account")  # DONE
             print(f"5. Back")
             print("================\n")
 
@@ -1578,6 +1553,8 @@ class Settings:
 
             if opt == "1":
                 self.sound_settings(sound_manager)
+            elif opt == "2":
+                print("Display changes are automatically turned on! Still working on more changes and options :>")
             elif opt == "4":
                 self.account_manager(save_manager, p)
             elif opt == "5":
@@ -1786,14 +1763,14 @@ class Settings:
                     result1 = save_manager.register_user(
                         acc_data.get('username'), password)
                     if result1["success"]:
-                        print(
-                            f"\n{Fore.YELLOW}⚠️  SAVE YOUR RECOVERY CODE: {result['recovery_code']}{Fore.RESET}")
-                        print(
-                            f"{Fore.YELLOW}You will NOT see this again. Write it down!{Fore.RESET}")
+                        console.print(
+                            f"\n[#FF5E00]⚠️  SAVE YOUR RECOVERY CODE: {result['recovery_code']}[/]")
+                        console.print(
+                            "[#FF5E00]You will NOT see this again. Write it down![/]")
                         input("Press ENTER once done...")
             else:
-                print(
-                    f"{Fore.YELLOW}Tip: Set your username too to activate your recovery code.{Fore.RESET}")
+                console.print(
+                    "[#FCAC00]Tip: Set your username too to activate your recovery code.[/]")
                 time.sleep(2)
 
             print("Returning...")
@@ -1853,16 +1830,16 @@ class Settings:
                         result = save_manager.register_user(
                             acc_data.get('username'), plain_password)
                         if result["success"]:
-                            print(
-                                f"\n{Fore.YELLOW}⚠️  SAVE YOUR RECOVERY CODE: {result['recovery_code']}{Fore.RESET}")
-                            print(
-                                f"{Fore.YELLOW}You will NOT see this again. Write it down!{Fore.RESET}")
+                            console.print(
+                                f"\n[#FF5E00]⚠️  SAVE YOUR RECOVERY CODE: {result['recovery_code']}[/]")
+                            console.print(
+                                "[#FF5E00]You will NOT see this again. Write it down![/]")
                             input("Press ENTER once done...")
                 else:
-                    print(
-                        f"{Fore.RED}Incorrect password. Recovery code not generated.{Fore.RESET}")
-                    print(
-                        f"{Fore.YELLOW}Go to Update Account > Password to try again.{Fore.RESET}")
+                    console.print(
+                        "[bold red]Incorrect password. Recovery code not generated.[/]")
+                    console.print(
+                        f"[#FF6B35]Go to Update Account > Password to try again.[/]")
                     time.sleep(2)
 
             print("Returning...")
@@ -1942,7 +1919,7 @@ class Settings:
                 save_manager.save("Database/accountdata.json", acc_data)
             else:
                 print(
-                    f"{Fore.RED}The password you entered is incorrect. Please try again.{Fore.RESET}")
+                    "[bold red]The password you entered is incorrect. Please try again.[/]")
                 time.sleep(2)
                 return
         elif upd_choice == "gender":
@@ -1963,8 +1940,8 @@ class Settings:
                 time.sleep(1)
                 print("Info successfully updated ✓")
             else:
-                print(
-                    f"{Fore.RED}The password you entered is incorrect. Please try again.{Fore.RESET}")
+                console.print(
+                    "[bold red]The password you entered is incorrect. Please try again.[/]")
         elif upd_choice == "bio":
             if acc_data.get('bio', 'NOT SET') == "NOT SET":
                 print("You cannot update your bio if you don't even have one!")
@@ -1985,8 +1962,8 @@ class Settings:
                 time.sleep(1)
                 print("New bio set!")
             else:
-                (
-                    f"{Fore.RED}The password you entered is incorrect. Please try again.{Fore.RESET}")
+                console.print(
+                    "[bold red]The password you entered is incorrect. Please try again.[/]")
         elif upd_choice == "password":
             if acc_data.get('password', 'NOT SET') == "NOT SET":
                 print("You don't have a password set yet. Go to 'Setup Account' first.")
@@ -2001,7 +1978,7 @@ class Settings:
             if reset_opt == "1":
                 old_pass = input("Enter your current password: ")
                 if not save_manager.verify_password(old_pass, acc_data['password']):
-                    print(f"{Fore.RED}Incorrect password. Returning...{Fore.RESET}")
+                    console.print("[bold red]Incorrect password. Returning...[/]")
                     time.sleep(2)
                     return
 
@@ -2014,7 +1991,7 @@ class Settings:
                 clear_screen()
                 confirm_pass = input("Confirm new password: ")
                 if new_pass != confirm_pass:
-                    print(f"{Fore.RED}Passwords don't match.")
+                    print("[bold red]Passwords don't match.[/]")
                     time.sleep(2)
                     return
 
@@ -2032,7 +2009,7 @@ class Settings:
                 conn.commit()
                 conn.close()
 
-                print(f"{Fore.GREEN}Password updated successfully!{Fore.RESET}")
+                console.print("[green1]Password updated successfully![/]")
                 time.sleep(2)
                 return
 
@@ -2056,7 +2033,7 @@ class Settings:
                 clear_screen()
                 confirm_pass = input("Confirm password: ").strip()
                 if new_pass != confirm_pass:
-                    print(f"{Fore.RED}Passwords don't match.{Fore.RESET}")
+                    console.print("[bold red]Passwords don't match.[/]")
                     time.sleep(2)
                     return
 
@@ -2071,13 +2048,13 @@ class Settings:
                     acc_data['password'] = save_manager.hash_password(new_pass)
                     save_manager.save("Database/accountdata.json", acc_data)
 
-                    print(f"{Fore.GREEN}Password reset successful.{Fore.RESET}")
-                    print(
-                        f"{Fore.YELLOW}Your NEW RECOVERY CODE: {result['new_recovery_code']}{Fore.RESET}")
-                    print(f"{Fore.YELLOW}Save this somewhere safe.{Fore.RESET}")
+                    console.print("[green1]Password reset successful.[/]")
+                    console.print(
+                        f"[#FF5E00]Your NEW RECOVERY CODE: {result['new_recovery_code']}[/]")
+                    console.print("[#FF5E00]Save this somewhere safe.[/]")
                     input("Press ENTER once done...")
                 else:
-                    print(f"{Fore.RED}Failed: {result['error']}{Fore.RESET}")
+                    console.print(f"[bold red]Failed: {result['error']}[/]")
         else:
             print("Invalid option")
             time.sleep(1)
@@ -2142,11 +2119,30 @@ class SaveManager:
 
         return data, "ok"
 
+    def delete_save(self, filepath: str) -> bool:
+        """
+        Deletes a JSON save file and its corresponding .hash file.
+
+        Returns:
+            True  - If the JSON or hash file was deleted.
+            False - If neither file existed.
+        """
+        hash_filepath = filepath.replace(".json", ".hash")
+        deleted = False
+
+        for path in (filepath, hash_filepath):
+            if os.path.exists(path):
+                self._make_writable(path)
+                os.remove(path)
+                deleted = True
+
+        return deleted
+
     def handle_status(self, status, filepath, default):
         if status == "tampered":
-            print(
-                f"{Fore.RED}Warning! {filepath} has been tampered with!{Fore.RESET}")
-            print(f"{Fore.RED}Resetting corrupted file to default...{Fore.RESET}")
+            console.print(
+                f"[bold red]Warning! {filepath} has been tampered with![/]")
+            console.print("[bold red]Resetting corrupted file to default...[/]")
             self.save(filepath, default)
             time.sleep(2)
         elif status == "missing":
@@ -2314,8 +2310,8 @@ def log_error(error, location="Unknown"):
         f.write(f"{traceback.format_exc()}\n")
         f.write("-" * 50 + "\n")
 
-    print(f"{Fore.RED}Something went wrong! The error has been logged.{Fore.RESET}")
-    print(f"{Fore.RED}Please report this to lugasan.pydevelopments@gmail.com{Fore.RESET}")
+    console.print("[bold red]Something went wrong! The error has been logged.[/]")
+    console.print("[bold red]Please report this to lugasan.pydevelopments@gmail.com[/]")
     time.sleep(2)
 
 
@@ -2343,7 +2339,7 @@ def main():
     sound_manager.play_bgm()
     while True:
         clear_screen()
-        print("Hello! Welcome to Pokepy by PyDevelopments! Version 2.2.0")
+        print("Hello! Welcome to Pokepy by PyDevelopments! Version 2.3.0")
         time.sleep(0.5)
         print(
             "1. Open a pack\n"
@@ -2387,6 +2383,7 @@ def main():
                 elif c == '2':
                     item = Ipack.open_Ipack()
                     sound_manager.play_sfx("pack_open.mp3")
+                    Ipack.verify(save_manager)
                     print("Nice! Here are the items you got:")
                     time.sleep(1.5)
                     item_counts = {}
@@ -2434,8 +2431,8 @@ def main():
                 events.show_active_event()
 
                 if active_event and active_event["type"] == "limited shop":
-                    print(
-                        f"{Fore.CYAN}Flash Sale is active! Visit the shop to see limited items!")
+                    console.print(
+                        "[#180BC9]Flash Sale is active! Visit the shop to see limited items![/]")
                     go_shop = input("Go to shop now? (y/n): ").strip().lower()
                     if go_shop == "y":
                         shop.cts(p, events, active_event, save_manager)
