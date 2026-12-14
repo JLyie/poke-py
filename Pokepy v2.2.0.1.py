@@ -265,6 +265,7 @@ class ItemPack:
         self.items = ["Astral Wand", "Fiery Leather",
                       "Quantum Ball", "Orbital Boots", "Magical Powder"]
 
+<<<<<<< HEAD:Pokepy v2.3.0.py
     def verify(self, save_manager):
         open_filepath = "Database/openpackdata2.json"
         exp_filepath = "Database/expdata.json"
@@ -327,6 +328,8 @@ class ItemPack:
             f"[dim]Pack opens remaining today:[/] [orange1]{open_data['opens_left']}/10[/]")
         return True
 
+=======
+>>>>>>> f5f1296e22b772fc9dbc51e2b21925db8ea5fbeb:Pokepy v2.2.0.1.py
     def generate_Icard(self):
         item = random.choices(list(self.items))[0]
         return ClassIcard(item)
