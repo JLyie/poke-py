@@ -1555,6 +1555,7 @@ class Settings:
                 self.sound_settings(sound_manager)
             elif opt == "2":
                 print("Display changes are automatically turned on! More options are comming soon. For the meantime, enjoy the now-colorful game!")
+                time.sleep(7.5)
             elif opt == "4":
                 self.account_manager(save_manager, p)
             elif opt == "5":
