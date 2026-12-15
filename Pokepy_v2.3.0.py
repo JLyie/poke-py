@@ -1542,10 +1542,10 @@ class Settings:
         while True:
             print("\n=== SETTINGS ===")
             sound_status = "ON" if sound_manager.enabled else "OFF"
-            print(f"1. Sound         [{sound_status}]")
-            print(f"2. Display (v2.3)")        # future
+            print(f"1. Sound         [{sound_status}]") # (FIX COMING V2.4)
+            print(f"2. Display (NEW!)")        # DONE
             print(f"3. Gameplay (v2.4)")       # future
-            print(f"4. Account (NEW!)")  # DONE
+            print(f"4. Account ")  # DONE
             print(f"5. Back")
             print("================\n")
 
@@ -1553,6 +1553,8 @@ class Settings:
 
             if opt == "1":
                 self.sound_settings(sound_manager)
+            elif opt == "2":
+                print("Display changes are automatically turned on! More options are comming soon. For the meantime, enjoy the now-colorful game!")
             elif opt == "4":
                 self.account_manager(save_manager, p)
             elif opt == "5":
