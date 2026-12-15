@@ -5,7 +5,7 @@ SOME (I'm now learning more not to be dependent on AI.) of the codes / functions
 Do understand that this is just a beginner project, nothing too serious, but it might be serious if the game continues to receive updates.
 The sole purpose of this project/program being in GitHub is to learn more by receiving help from people who might see this and also learn stuff like using GitHub and Git.
 
-# --- PokePy v2.2.0.1 (HOTFIX-1) ---
+# --- PokePy v2.3.0 ---
 
 ## How to run? (For PC/Laptop) (You can also find the instruction in the latest release notes.)
 
@@ -32,15 +32,16 @@ sending us pictures of the error that occured helps us verify and release a new 
 
 PokePy uses different licenses depending on the version.
 
-### PokePy versions later than v3
+### PokePy versions before v3
 
-Versions up to and including the version before v3 are licensed under the MIT License.
+All versions released before v3 are licensed under the MIT License.
 
-see [LICENSE](LICENSE).
+See [LICENSE](LICENSE).
 
 ### PokePy v3 and later
 
-Versions later and including v3 are licensed under the Polyform Noncommercial 1.0.0. The license is subject
-to change without prior notice before v3 is released.
+Version v3 and all subsequent versions are licensed under the PolyForm Noncommercial License 1.0.0.
 
-see [LICENSE-NONCOMMERCIAL](LICENSE-NONCOMMERCIAL)
+The license terms may be subject to change before the release of v3. Any changes will be reflected in this repository.
+
+See [LICENSE-NONCOMMERCIAL](LICENSE-NONCOMMERCIAL).
